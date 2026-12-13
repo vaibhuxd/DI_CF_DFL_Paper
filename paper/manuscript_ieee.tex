@@ -1,0 +1,297 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\begin{document}
+
+\title{Decision-Induced Conformal Feasibility Calibration for Joint Objective-and-Constraint Decision-Focused Learning}
+
+\author{
+  \IEEEauthorblockN{Vaibhav Shishodia}
+  \IEEEauthorblockA{\textit{GR Global Academy, Dadri, Gautam Buddha Nagar, Uttar Pradesh, India} \\
+  \texttt{contact@vaibhavshishodia.com}}
+}
+
+\maketitle
+
+\begin{abstract}
+Contextual predict-then-optimize pipelines map observable covariates to uncertain parameters of downstream constrained optimization problems in energy dispatch, logistics, and resource allocation. While Decision-Focused Learning (DFL) trains predictive models end-to-end to reduce downstream regret, mainstream DFL formulations assume uncertainty resides exclusively in objective coefficients while constraints remain exact. Conversely, recent constraint-uncertain DFL frameworks---including feasibility-aware loss weighting and soft post-hoc penalties---offer no distribution-free finite-sample guarantee that deployed decisions satisfy realized hard constraints, whereas parameter-space conformal robust optimization suffers severe dimensional conservativeness as the number of coupled constraints $m$ grows.
+
+We propose \textbf{Decision-Induced Conformal Feasibility Calibration for Joint Objective-and-Constraint DFL (\texttt{DI-CF-DFL})} and its non-stationary extension \textbf{\texttt{Online DI-ACF-DFL}}. Our framework combines objective-side \texttt{SPO+} DFL with out-of-fold heteroscedastic constraint uncertainty estimation and calibrates a single scalar safety-margin threshold directly in decision space along the realized solver trajectory. Because discrete Mixed-Integer Linear Programming (MILP) vertex switches violate the monotonicity hypothesis of standard Conformal Risk Control---occurring on 22.6\%--27.6\% of calibration instances---we introduce a \emph{Monotone Decision-Induced Feasibility Envelope} restoring exact finite-sample joint feasibility $\mathbb{P}(A_{\mathrm{test}} x^*_{\hat{\tau}} \le b_{\mathrm{test}}) \ge 1-\alpha$ across all $m$ coupled constraints simultaneously without $m$-way Bonferroni blow-up (Theorem~\ref{thm:finite}), incurring only 1.56\%--2.31\% empirical envelope slack. For non-stationary streams, a top-clipped Decision-Induced Adaptive Conformal Inference update yields an unconditional cumulative joint violation bound under arbitrary distribution shift (Theorem~\ref{thm:online}).
+
+Across three open-source benchmarks---(i) Joint Uncertain Multi-Dimensional Binary Knapsack (\texttt{J-MDKP}, $m \in \{1,3,5,10\}$, 8 seeds), (ii) a 610-day contextual multi-zone renewable microgrid dispatch problem driven by real 2022--2025 Indian ERA5 meteorological observations across Delhi, Jaipur, Bengaluru, and Chennai spanning two Southwest Monsoon shifts, and (iii) a solver ablation comparing exact \texttt{HiGHS} MILP, LP relaxation with rounding, and quantum-inspired ballistic Simulated Bifurcation (\texttt{bSB})---\texttt{DI-CF-DFL} sustains certified feasibility (93.6\%--95.3\% at target 90\%) and Feasible Normalized Value (FNV) of 0.770--0.785 from $m=1$ to $m=10$, where joint parameter-space Conformal RO collapses from 0.380 to 0.004 ($p=0.0078$, paired Wilcoxon) and uncalibrated feasibility-aware DFL degrades from 81.2\% to 59.4\% feasibility. Under real monsoon shifts, \texttt{Online DI-ACF-DFL} ($\gamma=0.05$) achieves 90.1\% full-horizon and 91.1\% monsoon feasibility strictly beneath its Theorem~\ref{thm:online} bound, outperforming static quantile sequential learning (80.7\% monsoon feasibility) and static feasibility-aware DFL (70.2\%).
+\end{abstract}
+
+\begin{IEEEkeywords}
+Decision-Focused Learning, Predict-then-Optimize, Conformal Risk Control, Adaptive Conformal Inference, Uncertain Constraints, Mixed-Integer Linear Programming, Distribution Shift.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Operational decision-making under uncertainty routinely combines predictive machine learning with constrained mathematical optimization, spanning renewable power commitment~\cite{donti2017taskbased}, logistics~\cite{mandi2024jair}, and public resource allocation~\cite{sadana2024survey}. Standard two-stage predict-then-optimize pipelines train predictors via task-agnostic statistical losses (e.g., MSE) and plug point estimates into a downstream solver. However, predictive accuracy is generally misaligned with downstream decision regret under model misspecification, motivating Decision-Focused Learning (DFL)~\cite{wilder2019melding,elmachtoub2021spo,mandi2024jair}.
+
+Foundational DFL techniques---implicit KKT differentiation~\cite{amos2017optnet,agrawal2019differentiable}, convex \texttt{SPO+} surrogates~\cite{elmachtoub2021spo}, black-box and perturbed combinatorial differentiation~\cite{vlastelica2020differentiation,berthet2020learning}, cone-aligned binary formulations~\cite{tang2024cave}, score-function gradients~\cite{silvestri2026score}, and open-source frameworks~\cite{tang2024pyepo}---predominantly assume uncertainty appears only in objective coefficients $c$, keeping the feasible set $\{x : Ax \le b\}$ exact~\cite{mandi2024jair}. Even hard-constraint neural solvers such as \texttt{DC3}~\cite{donti2021dc3} enforce \emph{known} constraints. In practice, physical limits such as renewable generation headroom, feeder ratings, or resource weights are themselves uncertain; plugging unbiased point predictions into $m$ coupled constraints causes joint feasibility to collapse exponentially with $m$.
+
+Recent 2023--2026 research reveals a four-way structural tension:
+\begin{enumerate}
+  \item \emph{Uncalibrated constraint DFL lacks statistical certificates:} Soft recourse penalties~\cite{hu2023packing,hu2023twostage,nguyen2026polystepor} assume violations are repairable at known cost, while feasibility-aware MLE/hinge losses~\cite{mandi2025feasibility} rely on an uncalibrated hyperparameter $\lambda$ that provides no finite-sample guarantee $\mathbb{P}(Ax^* \le b) \ge 1-\alpha$.
+  \item \emph{Quantile sequential learning ignores joint objective alignment:} Bertling et al.~\cite{bertling2026qslo} (\texttt{QSLO}) demonstrated that conditional quantile regression outperforms constraint-only integrated learning while training orders of magnitude faster, yet conditional quantiles lack finite-sample coverage guarantees, over-tighten across coupled entries, and overlook objective-side DFL gains when both $c$ and $(A,b)$ are uncertain.
+  \item \emph{Parameter-space conformal RO suffers dimensional blow-up:} Conformal uncertainty sets~\cite{johnstone2021conformal,patel2024ccro,yeh2025e2econformal,chen2026polyhedral} guarantee coverage in parameter space, but certifying all $m(d+1)$ entries simultaneously forces severe conservativeness over unselected items and slack constraints.
+  \item \emph{Discrete MILP jumps break Conformal Risk Control monotonicity:} While decision-space conformal calibration avoids parameter-space misalignment~\cite{zhao2026beyond}, tightening a discrete MILP's constraints can trigger vertex jumps from a feasible to an infeasible decision, violating the monotonicity premise of Conformal Risk Control (\texttt{CRC})~\cite{angelopoulos2024crc}.
+\end{enumerate}
+
+We resolve these four challenges via \texttt{DI-CF-DFL} and \texttt{Online DI-ACF-DFL}, offering: (i) a provable \emph{Monotone Decision-Induced Feasibility Envelope} certifying finite-sample joint feasibility across $m$ coupled constraints for arbitrary deterministic solvers (Theorem~\ref{thm:finite}, Propositions~\ref{prop:dim}--\ref{prop:slack}); (ii) an unconditional top-clipped online bound under arbitrary distribution shift (Theorem~\ref{thm:online}); and (iii) reproducible open-source validation across synthetic multi-constraint scaling, real 2022--2025 Indian ERA5 monsoon shifts, and exact, LP-relaxed, and quantum-inspired \texttt{bSB}~\cite{goto2021sb} solvers.
+
+\section{Background and Related Work}
+\subsection{Decision-Focused Learning}
+Differentiable optimization layers~\cite{amos2017optnet,donti2017taskbased,agrawal2019differentiable} and combinatorial surrogates~\cite{wilder2019melding,vlastelica2020differentiation,berthet2020learning,elmachtoub2021spo,tang2024pyepo,tang2024cave,schutte2024robust,silvestri2026score} train predictors to minimize downstream decision loss, surveyed in~\cite{kotary2021survey,mandi2024jair,sadana2024survey}. Extending DFL to uncertain constraints, Hu et al.~\cite{hu2023packing,hu2023twostage} introduced post-hoc recourse penalties; Mandi et al.~\cite{mandi2025feasibility} proposed two MLE-inspired losses weighted by $\lambda$ to trade off infeasibility and suboptimality; Nguyen et al.~\cite{nguyen2026polystepor} and Zheng et al.~\cite{zheng2026solverfree} explored derivative-free and neural-layer extensions; and Bertling et al.~\cite{bertling2026qslo} showed simple conditional quantiles (\texttt{QSLO}) rival constraint-only integrated learning. None provides finite-sample chance-constraint certificates or online shift guarantees.
+
+\subsection{Conformal Prediction in Optimization}
+Split conformal prediction~\cite{angelopoulos2023gentle} and Conformal Risk Control~\cite{angelopoulos2024crc} provide distribution-free finite-sample guarantees under exchangeability, extended beyond exchangeability via weighted bounds~\cite{barber2023beyond} and Adaptive Conformal Inference (\texttt{ACI})~\cite{gibbs2021aci}. In optimization, conformal uncertainty sets power robust optimization~\cite{johnstone2021conformal,patel2024ccro,long2026unified}, end-to-end conditional robust optimization~\cite{chenreddy2024e2ecro,yeh2025e2econformal,chen2026polyhedral}, utility-directed prediction sets~\cite{cortesgomez2025utility,kiyani2025decision}, and inverse conformal risk--regret frontiers~\cite{zhou2025inverse}. Most closely related in philosophy, Zhao et al.~\cite{zhao2026beyond} conformalize \texttt{SPO+} regret directly in decision space, but assume a deterministic known polytope. Our work addresses the complementary, harder regime of \emph{uncertain coupled constraints} jointly with uncertain objectives in discrete MILPs.
+
+\subsection{Approximate and Quantum-Inspired Solvers}
+To curb MILP latency, LP relaxation with rounding provides polynomial-time surrogates, while quantum-inspired ballistic Simulated Bifurcation (\texttt{bSB})~\cite{goto2021sb} simulates coupled nonlinear oscillators for QUBO-encoded binary optimization. We evaluate whether solver approximation compromises conformal feasibility certification.
+
+\section{Mathematical Framework and Proposed Algorithms}
+\subsection{Problem Formulation and $\tau$-Tightened Policy}
+Given covariates $z \in \mathbb{R}^p$ and unknown ground-truth parameters $(c, A, b)$ with $c \in \mathbb{R}^d$, $A \in \mathbb{R}^{m \times d}_{\ge 0}$, $b \in \mathbb{R}^m$, we consider the contextual binary optimization problem:
+\begin{equation}
+  x^*(c, A, b) \in \arg\max_{x \in \{0,1\}^d} \; c^\top x \quad \text{s.t.} \quad A x \le b,
+  \label{eq:cop}
+\end{equation}
+assuming a known safe fallback $x_{\mathrm{safe}} \in \{0,1\}^d$ with $A x_{\mathrm{safe}} \le b$ almost surely (e.g., $x_{\mathrm{safe}}=\mathbf{0}$). Using training split $\mathcal{D}_{\mathrm{train}}$ disjoint from calibration split $\mathcal{D}_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$, we train: (1) an objective predictor $\hat{c}_\phi(z)$ via the convex \texttt{SPO+} maximization surrogate~\cite{elmachtoub2021spo} with exact subgradient $\partial_{\hat{c}} \ell_{\mathrm{SPO+}} = 2(x^*(2\hat{c}-c, A, b) - x^*(c, A, b))$; (2) Ridge constraint mean estimators $(\hat{A}_\psi(z), \hat{b}_\psi(z))$; and (3) strictly positive 5-fold out-of-fold heteroscedastic local scales $(\hat{\sigma}^A_\psi(z), \hat{\sigma}^b_\psi(z)) > 0$.
+
+For any deterministic solver oracle $\mathcal{O}$ and finite ordered grid $\mathcal{T} = \{\tau_0 < \dots < \tau_K = \tau_{\max}\}$, define the $\tau$-tightened decision:
+\begin{equation}
+  x^*_\tau(z) = \begin{cases}
+    x_{\mathrm{safe}}, & \text{if } \tau = \tau_{\max} \text{ or } \mathcal{F}_\tau(z)=\emptyset, \\
+    \mathcal{O}\big(\hat{c}_\phi(z),\, (\hat{A}_\psi(z) + \tau\hat{\sigma}^A_\psi(z))_+,\, \hat{b}_\psi(z) - \tau\hat{\sigma}^b_\psi(z)\big), & \text{else.}
+  \end{cases}
+  \label{eq:tight}
+\end{equation}
+
+\subsection{Monotone Decision-Induced Feasibility Envelope}
+Let $V_i(\tau) := \mathbf{1}\{A_i x^*_\tau(z_i) \not\le b_i\}$. Because MILP vertex switches can cause $V_i(\tau_1)=0$ and $V_i(\tau_2)=1$ for $\tau_1 < \tau_2$, we construct the \emph{Monotone Decision-Induced Feasibility Envelope}:
+\begin{equation}
+  \tilde{V}_i(\tau) := \max_{\tau' \in \mathcal{T},\,\tau' \ge \tau} V_i(\tau') = \mathbf{1}\{\tau < \tau^*_i\},
+  \label{eq:env}
+\end{equation}
+where $\tau^*_i := \min\{\tau \in \mathcal{T} : A_i x^*_{\tau'}(z_i) \le b_i \;\forall \tau' \in \mathcal{T}, \tau' \ge \tau\}$.
+
+\begin{theorem}[Finite-Sample Joint Feasibility Guarantee]
+\label{thm:finite}
+Suppose $\mathcal{D}_{\mathrm{cal}} \cup \{(z_{\mathrm{test}}, c_{\mathrm{test}}, A_{\mathrm{test}}, b_{\mathrm{test}})\}$ are exchangeable conditional on $\mathcal{D}_{\mathrm{train}}$, and $A x_{\mathrm{safe}} \le b$ a.s. For any $\alpha \in (0,1)$ and any deterministic solver oracle $\mathcal{O}$, set
+\begin{equation}
+  \hat{\tau} := \min\left\{\tau \in \mathcal{T} : \frac{1}{n_{\mathrm{cal}}+1}\left(1 + \sum_{i=1}^{n_{\mathrm{cal}}} \tilde{V}_i(\tau)\right) \le \alpha\right\}
+  \label{eq:tauhat}
+\end{equation}
+(taking $\hat{\tau}=\tau_{\max}$ if empty). Then
+\begin{equation}
+  \mathbb{P}\!\left(A_{\mathrm{test}}\, x^*_{\hat{\tau}}(z_{\mathrm{test}}) \le b_{\mathrm{test}}\right) \;\ge\; 1 - \alpha.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Since $x^*_{\tau_{\max}}(z)=x_{\mathrm{safe}}$ satisfies $A x_{\mathrm{safe}} \le b$ a.s., $\tilde{V}_i(\tau_{\max})=0$ and $\tau^*_i \le \tau_{\max}$ a.s. Conditioned on frozen $(\phi,\psi)$, the scalar scores $\{\tau^*_1,\dots,\tau^*_{n_{\mathrm{cal}}},\tau^*_{\mathrm{test}}\}$ are exchangeable. By finite-sample order-statistic validity (equivalently Conformal Risk Control Theorem~1~\cite{angelopoulos2024crc} applied to the non-increasing loss $\tilde{V}_i(\tau)\in\{0,1\}$), $\mathbb{E}[\tilde{V}_{\mathrm{test}}(\hat{\tau})] \le \alpha$. Because $V_{\mathrm{test}}(\tau) \le \tilde{V}_{\mathrm{test}}(\tau)$ pointwise, $\mathbb{P}(A_{\mathrm{test}}x^*_{\hat{\tau}}(z_{\mathrm{test}}) \le b_{\mathrm{test}}) = 1 - \mathbb{E}[V_{\mathrm{test}}(\hat{\tau})] \ge 1 - \mathbb{E}[\tilde{V}_{\mathrm{test}}(\hat{\tau})] \ge 1-\alpha$.
+\end{proof}
+
+\begin{proposition}[Dimensional Invariance]
+\label{prop:dim}
+Unlike joint parameter-space conformal RO, whose simultaneous coverage box scales over all $m(d+1)$ entries ($\Omega(\sqrt{\log(md/\alpha)})$ under sub-Gaussian noise), Theorem~\ref{thm:finite} calibrates a single scalar score $\tau^*_i \in \mathbb{R}$ evaluated exclusively on active decisions $\{x^*_\tau(z_i)\}$, ignoring unselected variables and non-binding constraints.
+\end{proposition}
+
+\begin{proposition}[Envelope Tightness Slack]
+\label{prop:slack}
+Let $\mathrm{NMR} := \mathbb{P}(\exists\, \tau_1 < \tau_2 \in \mathcal{T} : V(\tau_1)=0, V(\tau_2)=1)$ and $\Delta_{\mathrm{env}}(\hat{\tau}) := \mathbb{E}[\tilde{V}_{\mathrm{test}}(\hat{\tau}) - V_{\mathrm{test}}(\hat{\tau})]$. Then $0 \le \Delta_{\mathrm{env}}(\hat{\tau}) \le \mathrm{NMR}$, and whenever $\mathrm{NMR}=0$ with continuous $\tau^*$ up to grid resolution, $1-\alpha \le \mathbb{P}(A_{\mathrm{test}} x^*_{\hat{\tau}} \le b_{\mathrm{test}}) \le 1-\alpha + \frac{1}{n_{\mathrm{cal}}+1}$.
+\end{proposition}
+
+\subsection{Online Adaptation Under Arbitrary Distribution Shift}
+For a non-stationary sequential stream $\{(z_t,c_t,A_t,b_t)\}_{t=1}^T$, we maintain a sliding score window $\mathcal{W}_t$ of length $W$ and dynamic risk target $\alpha_t$ ($\alpha_1 = \alpha \in (0,1)$), setting $\hat{\tau}_t = \tau_{\max}$ if $\alpha_t \le 0$, $\hat{\tau}_t = \tau_0$ if $\alpha_t \ge 1$, and $\hat{\tau}_t = \mathrm{Quantile}_{1-\alpha_t}(\mathcal{W}_t)$ otherwise. After observing $(A_t, b_t)$ and envelope indicator $\tilde{V}_t(\hat{\tau}_t) = \mathbf{1}\{\hat{\tau}_t < \tau^*_t\}$, we apply \emph{top-clipped Decision-Induced ACI}:
+\begin{equation}
+  \alpha_{t+1} = \min\!\Big(1,\; \alpha_t + \gamma\big(\alpha - \tilde{V}_t(\hat{\tau}_t)\big)\Big), \qquad \gamma > 0.
+  \label{eq:aci}
+\end{equation}
+
+\begin{theorem}[Unconditional Online Joint Feasibility Bound]
+\label{thm:online}
+For any sequence $\{(z_t,c_t,A_t,b_t)\}_{t=1}^T$ (without exchangeability or stationarity), any $\gamma > 0$, and any $\alpha_1 \in (0,1]$:
+\begin{equation}
+  \frac{1}{T}\sum_{t=1}^T V_t(\hat{\tau}_t) \;\le\; \frac{1}{T}\sum_{t=1}^T \tilde{V}_t(\hat{\tau}_t) \;\le\; \alpha + \frac{\alpha_1 + \gamma(1-\alpha)}{\gamma T}.
+  \label{eq:thm2}
+\end{equation}
+\end{theorem}
+\begin{proof}
+We show $\alpha_t \ge -\gamma(1-\alpha)$ for all $t \ge 1$ by induction. Base case: $\alpha_1 > 0 > -\gamma(1-\alpha)$. If $\alpha_t > 0$, since $\tilde{V}_t \le 1$, $\alpha_t + \gamma(\alpha-\tilde{V}_t) > -\gamma(1-\alpha)$, preserved by $\min(1,\cdot)$. If $\alpha_t \le 0$, the policy selects $\hat{\tau}_t = \tau_{\max}$ ($x_{\mathrm{safe}}$), forcing $\tilde{V}_t=0$ and $\alpha_t+\gamma\alpha > \alpha_t \ge -\gamma(1-\alpha)$, again preserved by $\min(1,\cdot)$. Moreover, top-clipping yields $\alpha_{t+1} \le \alpha_t + \gamma(\alpha-\tilde{V}_t)$, so $\gamma \tilde{V}_t \le \gamma\alpha + \alpha_t - \alpha_{t+1}$. Summing $t=1,\dots,T$ gives $\gamma\sum_{t=1}^T \tilde{V}_t \le \gamma T \alpha + \alpha_1 - \alpha_{T+1} \le \gamma T \alpha + \alpha_1 + \gamma(1-\alpha)$. Dividing by $\gamma T$ and using $V_t \le \tilde{V}_t$ yields~\eqref{eq:thm2}.
+\end{proof}
+
+\begin{remark}[Exact Backward Early-Stopping]
+Scanning $\mathcal{T}$ downward from $\tau_{K-2}$ to $\tau_0$ and stopping at the first infeasible index $k^*$ yields $\tau^*_i = \tau_{k^*+1}$ identically to a full scan, accelerating offline calibration 3$\times$--5$\times$ with zero approximation. At test time, \texttt{DI-CF-DFL} requires only a single solver call.
+\end{remark}
+
+\section{Experimental Setup}
+All experiments ran locally on an 8-thread CPU using open-source \texttt{Python 3.14}, \texttt{SciPy 1.18} (\texttt{HiGHS}), and \texttt{PyTorch 2.13}, with zero paid APIs or proprietary datasets. The complete code, ERA5 dataset, JSON logs, and automated test suite are publicly available at \url{https://github.com/vaibhuxd/DI_CF_DFL_Paper}.
+
+\textbf{Benchmark 1 (\texttt{J-MDKP}):} Contextual binary multi-dimensional knapsack ($d=14$, $p=6$, $n_{\mathrm{train}}=300$, $n_{\mathrm{cal}}=200$, $n_{\mathrm{test}}=300$, 8 seeds) with nonlinear degree-3 misspecified profits, heteroscedastic weights/capacities ($\text{het}(z)\in[0.45,1.55]$), ~36\% utilization, and correlated shocks ($\rho=0.4$). Sub-experiments sweep $m\in\{1,3,5,10\}$ (\texttt{Exp~1A}), Constraint-Only vs.\ Linear vs.\ Nonlinear Joint regimes (\texttt{Exp~1B}), and $\alpha\in\{0.05,0.10,0.20\}$ and $n_{\mathrm{cal}}\in\{40,100,200,400\}$ (\texttt{Exp~1C}).
+
+\textbf{Benchmark 2 (\texttt{India-Grid-Shift}):} Real 2022--2025 daily Copernicus ERA5 reanalysis (1,461 days, CC-BY 4.0 via Open-Meteo; SHA-256 \texttt{44c9825f93f0ae88}) across Delhi, Jaipur, Bengaluru, and Chennai driving a physics-calibrated 4-zone renewable commitment MILP ($d=12$ contracts, $m=5$ coupled zonal + inter-regional reserve constraints) using strictly lagged ($t-1,t-2$) features. Trained on 2022--2023 (728d), calibrated statically on dry Jan--Apr 2024 (121d), and deployed sequentially across May 2024--Dec 2025 (610d, including 244 Southwest Monsoon days; 5 seeds, $\alpha=0.10$).
+
+\textbf{Benchmark 3 (\texttt{Solver-Ablation}):} Compares exact \texttt{HiGHS} MILP, \texttt{LP-Relax + Rounding}, pure QUBO \texttt{bSB}~\cite{goto2021sb}, and \texttt{bSB + Repair} inside \texttt{DI-CF-DFL} across $(m,d)\in\{(1,14),(3,14),(5,14),(5,24)\}$ (5 seeds, $\alpha=0.10$).
+
+\textbf{Baselines and Metrics:} All linear predictors use exact closed-form Ridge initialization and target standardization. We compare 11 methods: \texttt{Two-Stage (MSE)}, \texttt{SPO+}~\cite{elmachtoub2021spo}, \texttt{QSLO} ($q=1-\alpha$ and Bonferroni $q$)~\cite{bertling2026qslo}, \texttt{FA-DFL} ($\lambda\in\{0.7,0.9\}$)~\cite{mandi2025feasibility}, \texttt{Post-hoc Penalty}~\cite{hu2023packing}, \texttt{Param-Conf RO} (marginal and joint)~\cite{johnstone2021conformal}, \texttt{DI-CF-TwoStage} (ablation), and \texttt{DI-CF-DFL}. Metrics are Joint Feasibility Rate (\texttt{JFR}~$\uparrow$), Feasible Normalized Value (\texttt{FNV}~$\uparrow$; Safe Regret $= 1-\mathrm{FNV}$), Conditional Regret on feasible instances (\texttt{CondReg}~$\downarrow$), and soft Recourse-Penalized Regret (\texttt{RecReg}~$\downarrow$).
+
+\section{Results and Statistical Analysis}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig1_multiconstraint_scaling.pdf}
+  \caption{Benchmark 1A multi-constraint scaling ($m\in\{1,3,5,10\}$, $\alpha=0.10$, 8 seeds, $\pm 1$ SD). (a) \texttt{DI-CF-DFL} maintains certified $\mathrm{JFR} \ge 0.936$, while uncalibrated \texttt{FA-DFL} degrades monotonically from 0.812 to 0.594. (b) \texttt{DI-CF-DFL} sustains $\mathrm{FNV}=0.770\text{--}0.785$ while joint parameter-space \texttt{Param-Conf RO} collapses from 0.380 to 0.004.}
+  \label{fig:scaling}
+\end{figure*}
+
+\begin{table*}[t]
+  \centering
+  \caption{Benchmark 1A (\texttt{J-MDKP}): Multi-Constraint Scaling ($\alpha=0.10$, Target $\mathrm{JFR}\ge 0.900$, Mean $\pm$ SD Across 8 Seeds)}
+  \label{tab:exp1a}
+  \setlength{\tabcolsep}{4.2pt}
+  \begin{tabular}{lcccccccccc}
+    \toprule
+    \textbf{Method} & \multicolumn{2}{c}{$m=1$} & \multicolumn{2}{c}{$m=3$} & \multicolumn{3}{c}{$m=5$} & \multicolumn{3}{c}{$m=10$} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+     & JFR & FNV & JFR & FNV & JFR & FNV & RecReg & JFR & FNV & RecReg \\
+    \midrule
+    Two-Stage (MSE) & 0.598$\pm$.036 & 0.545$\pm$.035 & 0.315$\pm$.028 & 0.304$\pm$.031 & 0.342$\pm$.040 & 0.342$\pm$.043 & 0.303 & 0.488$\pm$.045 & 0.454$\pm$.040 & 0.219 \\
+    SPO+ (Mean Constr.)~\cite{elmachtoub2021spo} & 0.603$\pm$.042 & 0.558$\pm$.040 & 0.350$\pm$.028 & 0.346$\pm$.029 & 0.399$\pm$.042 & 0.410$\pm$.048 & 0.236 & 0.498$\pm$.047 & 0.475$\pm$.051 & 0.170 \\
+    QSLO ($q=1-\alpha$)~\cite{bertling2026qslo} & 0.998$\pm$.003 & 0.681$\pm$.011 & 0.995$\pm$.004 & 0.687$\pm$.009 & 0.998$\pm$.003 & 0.689$\pm$.011 & 0.309 & 0.991$\pm$.006 & 0.696$\pm$.020 & 0.298 \\
+    QSLO (Bonf. $q$)~\cite{bertling2026qslo} & 1.000$\pm$.001 & 0.619$\pm$.017 & 1.000$\pm$.001 & 0.552$\pm$.009 & 1.000$\pm$.000 & 0.537$\pm$.013 & 0.463 & 1.000$\pm$.000 & 0.524$\pm$.022 & 0.476 \\
+    FA-DFL ($\lambda=0.7$)~\cite{mandi2025feasibility} & 0.664$\pm$.047 & 0.611$\pm$.042 & 0.580$\pm$.045 & 0.548$\pm$.037 & 0.582$\pm$.015 & 0.567$\pm$.023 & 0.158 & 0.554$\pm$.034 & 0.531$\pm$.034 & 0.138 \\
+    FA-DFL ($\lambda=0.9$)~\cite{mandi2025feasibility} & 0.812$\pm$.028 & 0.711$\pm$.019 & 0.757$\pm$.038 & 0.685$\pm$.041 & 0.703$\pm$.019 & 0.654$\pm$.019 & \textbf{0.129} & 0.594$\pm$.043 & 0.562$\pm$.047 & \textbf{0.126} \\
+    Post-hoc Penalty~\cite{hu2023packing} & 0.988$\pm$.008 & 0.751$\pm$.014 & 0.986$\pm$.011 & 0.756$\pm$.012 & 0.983$\pm$.008 & 0.772$\pm$.012 & 0.213 & 0.978$\pm$.013 & \textbf{0.789$\pm$.018} & 0.188 \\
+    Param-Conf RO (Marg.) & 0.999$\pm$.002 & 0.693$\pm$.015 & 0.998$\pm$.002 & 0.707$\pm$.013 & 0.998$\pm$.003 & 0.705$\pm$.021 & 0.294 & 0.997$\pm$.003 & 0.691$\pm$.019 & 0.306 \\
+    Param-Conf RO (Joint)~\cite{johnstone2021conformal} & 1.000$\pm$.000 & 0.380$\pm$.038 & 1.000$\pm$.000 & 0.164$\pm$.050 & 1.000$\pm$.000 & 0.066$\pm$.037 & 0.934 & 1.000$\pm$.000 & 0.004$\pm$.005 & 0.996 \\
+    DI-CF-TwoStage (Abl.) & 0.935$\pm$.009 & 0.748$\pm$.016 & 0.937$\pm$.023 & 0.752$\pm$.019 & 0.939$\pm$.013 & 0.749$\pm$.021 & 0.208 & 0.951$\pm$.018 & 0.760$\pm$.019 & 0.203 \\
+    \textbf{DI-CF-DFL (Ours)} & \textbf{0.936$\pm$.021} & \textbf{0.770$\pm$.020} & \textbf{0.938$\pm$.018} & \textbf{0.783$\pm$.015} & \textbf{0.953$\pm$.012} & \textbf{0.785$\pm$.016} & 0.180 & \textbf{0.944$\pm$.019} & 0.783$\pm$.023 & 0.169 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Multi-Constraint Scaling and Ablations (Benchmark 1)}
+As shown in Fig.~\ref{fig:scaling} and Table~\ref{tab:exp1a}, \texttt{DI-CF-DFL} achieves certified feasibility across all constraint counts (0.936--0.953) while sustaining stable FNV (0.770--0.785) and nearly flat margins ($\hat{\tau} \in [0.85, 1.16]$). By contrast, \texttt{Param-Conf RO (Joint)}'s quantile inflates from $q=6.34$ to $10.06$, collapsing FNV to 0.004 at $m=10$. Across all four $m$ values, two-sided paired Wilcoxon signed-rank tests confirm statistically significant FNV gains of \texttt{DI-CF-DFL} ($p = 0.00781$, 8/8 seeds unanimous) over \texttt{Two-Stage} ($+0.225$ to $+0.479$), \texttt{SPO+} ($+0.212$ to $+0.437$), \texttt{QSLO} ($+0.087$ to $+0.096$), \texttt{FA-DFL} ($\lambda=0.9$, $+0.058$ to $+0.221$), \texttt{Param-Conf RO (Joint)} ($+0.390$ to $+0.779$), and \texttt{DI-CF-TwoStage} ($+0.022$ to $+0.036$). Against \texttt{Post-hoc Penalty}, \texttt{DI-CF-DFL} yields significantly lower \texttt{RecReg} at every $m$ ($p=0.00781$) and higher FNV for $m\le 5$, while trailing slightly in FNV at $m=10$ ($0.783$ vs.\ $0.789$, $p=0.383$, non-significant) where the fixed penalty lacks a tunable chance-constraint target.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig2_pareto_and_ablation.pdf}
+  \caption{(a) Feasibility--Regret Pareto plane at $m=5,\alpha=0.10$ showing \texttt{DI-CF-DFL} achieving the lowest Safe Regret in the certified $\mathrm{JFR}\ge 0.90$ region. (b) Exp~1B ablation disentangling decision-induced calibration (+0.068 FNV over \texttt{QSLO} when $c$ is known) from objective-side \texttt{SPO+} DFL (+0.036 FNV under nonlinear misspecification, $\text{deg}=3$).}
+  \label{fig:pareto}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig3_calibration_and_alpha.pdf}
+  \caption{Benchmark 1C calibration audits ($m=5$, 8 seeds). (a) Risk sweep $\alpha\in\{0.05,0.10,0.20\}$ confirming tight feasibility tracking and superior FNV. (b) Calibration size sweep $n_{\mathrm{cal}}\in\{40,100,200,400\}$ documenting substantial discrete non-monotonicity ($\mathrm{NMR}=0.239$) with small envelope slack ($\Delta_{\mathrm{env}}=0.0175$).}
+  \label{fig:cal}
+\end{figure*}
+
+Fig.~\ref{fig:pareto}(b) clarifies the boundary with \texttt{QSLO}~\cite{bertling2026qslo}: when $c$ is known (\texttt{Constraint-Only}), \texttt{DI-CF-DFL} and \texttt{DI-CF-TwoStage} match exactly ($\mathrm{FNV}=0.815$), outperforming \texttt{QSLO} ($0.747$) purely via decision-space calibration; under well-specified linear objectives ($\text{deg}=1$), MSE is Bayes-optimal ($0.740$ vs.\ $0.739$); under misspecified nonlinear joint uncertainty ($\text{deg}=3$), \texttt{SPO+} contributes $+0.036$ FNV ($p=0.00781$), yielding $+0.096$ over \texttt{QSLO}.
+
+Fig.~\ref{fig:cal} confirms Hypothesis H3: full-grid sweeps expose non-monotone MILP jumps on 22.6\%--27.6\% of instances ($\mathrm{NMR}=0.239$ in Exp~1C), yet our monotone envelope adds only $\Delta_{\mathrm{env}}=0.0156\text{--}0.0231$ slack and remains tightly calibrated across $\alpha\in\{0.05,0.10,0.20\}$ (JFR 0.972, 0.945, 0.874) and $n_{\mathrm{cal}}\in\{40,100,200,400\}$.
+
+\subsection{Real-World India ERA5 Grid Shift (Benchmark 2)}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4_india_grid_shift.pdf}
+  \caption{Benchmark 2 (\texttt{India-Grid-Shift}, real 2024--2025 ERA5 trajectories across 4 Indian grid zones). (a) 60-day rolling JFR with shaded Southwest Monsoon windows (Jun--Sep 2024 and 2025): static baselines drop sharply during monsoon cloud shocks while \texttt{Online DI-ACF-DFL} tracks 0.90. (b) Empirical cumulative violation curves stay strictly beneath their exact Theorem~\ref{thm:online} bounds across $\gamma\in\{0.02,0.05,0.10\}$.}
+  \label{fig:india}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Benchmark 2 (\texttt{India-Grid-Shift}, 610 Real Days, 5 Seeds, $\alpha=0.10$)}
+  \label{tab:exp2}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Method} & \textbf{Full JFR} & \textbf{Mon.\ JFR} & \textbf{FNV} & \textbf{EnvV} & \textbf{Thm.\ 2} \\
+    \midrule
+    Two-Stage (MSE) & 0.487 & 0.361 & 0.474 & --- & --- \\
+    SPO+ (Mean)~\cite{elmachtoub2021spo} & 0.498 & 0.400 & 0.486 & --- & --- \\
+    QSLO (Static)~\cite{bertling2026qslo} & 0.834 & 0.807 & 0.742 & --- & --- \\
+    FA-DFL ($\lambda=0.85$)~\cite{mandi2025feasibility} & 0.692 & 0.702 & 0.406 & --- & --- \\
+    Param-Conf RO~\cite{johnstone2021conformal} & 0.991 & 0.998 & 0.573 & --- & --- \\
+    Static DI-CF-DFL & 0.895 & 0.894 & \textbf{0.749} & --- & --- \\
+    \textbf{Online ($\gamma=0.02$)} & \textbf{0.904} & \textbf{0.921} & 0.667 & 0.0984 & $\le$0.1097 \\
+    \textbf{Online ($\gamma=0.05$)} & \textbf{0.901} & \textbf{0.911} & 0.685 & 0.1000 & $\le$0.1048 \\
+    \textbf{Online ($\gamma=0.10$)} & \textbf{0.904} & \textbf{0.907} & 0.596 & 0.1000 & $\le$0.1031 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:exp2} and Fig.~\ref{fig:india} validate Theorem~\ref{thm:online} on 610 consecutive real meteorological days. Under monsoon cloud shocks, \texttt{Two-Stage} plunges to 36.1\% monsoon feasibility, \texttt{FA-DFL} to 70.2\%, \texttt{QSLO} to 80.7\%, and \texttt{Static DI-CF-DFL} dips slightly to 89.4\%. \texttt{Online DI-ACF-DFL} ($\gamma=0.05$) maintains 90.1\% full and 91.1\% monsoon feasibility (unanimous 5/5 seed improvement over Static, \texttt{QSLO}, and \texttt{FA-DFL}; exact two-sided Wilcoxon $p=0.0625$ for $n=5$) with 0.0\% emergency fallbacks and +0.112 higher FNV than \texttt{Param-Conf RO}. Overly aggressive $\gamma=0.10$ induces step oscillations (6.2\% safe fallbacks, FNV 0.596), demonstrating a clear operational trade-off favoring moderate $\gamma \in [0.02, 0.05]$.
+
+\subsection{Solver Approximation and Quantum-Inspired \texttt{bSB} (Benchmark 3)}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig5_solver_ablation.pdf}
+  \caption{Benchmark 3 (\texttt{Solver-Ablation}, 5 seeds, $\alpha=0.10$). (a) All four solvers achieve certified $\mathrm{JFR}\ge 0.912$ (annotated above bars). (b) Calibration runtime (log scale): \texttt{LP-Relax + Rounding} is 12.6$\times$ faster than exact \texttt{HiGHS} at $m=5, d=24$ while retaining 99.1\% of exact FNV.}
+  \label{fig:solver}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{Benchmark 3: Solver Comparison Inside \texttt{DI-CF-DFL} ($m=5$, 5 Seeds)}
+  \label{tab:exp3}
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{llccccc}
+    \toprule
+    \textbf{Size} & \textbf{Solver Oracle} & \textbf{JFR} & \textbf{FNV} & \textbf{NMR} & \textbf{Cal (s)} & \textbf{Inf (ms)} \\
+    \midrule
+    \multirow{4}{*}{$d=14$} & Exact MILP (HiGHS) & 0.948 & \textbf{0.763} & 0.152 & 51.50 & 48.64 \\
+     & LP-Relax + Round & 0.945 & 0.756 & \textbf{0.080} & \textbf{7.10} & \textbf{4.85} \\
+     & bSB Pure QUBO~\cite{goto2021sb} & 0.939 & 0.730 & 0.152 & 12.11 & 9.43 \\
+     & bSB + Repair & 0.940 & 0.751 & 0.144 & 14.97 & 8.74 \\
+    \midrule
+    \multirow{4}{*}{$d=24$} & Exact MILP (HiGHS) & 0.928 & 0.789 & 0.152 & 96.74 & 47.69 \\
+     & LP-Relax + Round & 0.920 & 0.782 & 0.080 & \textbf{7.69} & \textbf{4.62} \\
+     & bSB Pure QUBO~\cite{goto2021sb} & 0.919 & 0.787 & \textbf{0.032} & 11.94 & 9.08 \\
+     & bSB + Repair & 0.944 & \textbf{0.804} & 0.136 & 14.23 & 9.36 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:exp3} and Fig.~\ref{fig:solver} confirm solver-agnostic validity: every solver exceeds the 0.90 target across all configurations. At $m=5, d=24$, \texttt{LP-Relax + Rounding} delivers a 12.6$\times$ calibration speedup and 10.3$\times$ inference speedup over exact \texttt{HiGHS} MILP while preserving 99.1\% of exact FNV (0.782 vs.\ 0.789) and halving \texttt{NMR}. Quantum-inspired \texttt{bSB}~\cite{goto2021sb} accelerates calibration 6.8$\times$--8.1$\times$ over \texttt{HiGHS} and \texttt{bSB + Repair} reaches strong FNV (0.804 at $d=24$), yet pure CPU \texttt{bSB} remains slower than classical LP relaxation and loses FNV at $d=14$ (0.730 vs.\ 0.763) due to QUBO penalty conditioning.
+
+\section{Discussion and Limitations}
+Our findings unify three practical lessons for trustworthy predict-then-optimize systems: (1) decision-space conformal calibration eliminates the catastrophic $m$-constraint blow-up of parameter-space robust optimization; (2) discrete MILP non-monotonicity ($\mathrm{NMR}\approx 23\%\text{--}28\%$) makes our monotone envelope indispensable yet inexpensive ($\Delta_{\mathrm{env}} \approx 1.8\%$); and (3) combining objective-side \texttt{SPO+} with decision-induced conformalization captures gains strictly unavailable to constraint-only \texttt{QSLO} under nonlinear misspecification.
+
+\textbf{Limitations:} Theorems~\ref{thm:finite} and~\ref{thm:online} require a known safe fallback $x_{\mathrm{safe}}$ and one-step realized feedback in online mode; Benchmark 2 couples real ERA5 meteorological trajectories with a physics-calibrated synthetic dispatch pricing model rather than proprietary utility SCADA data; and CPU-only \texttt{bSB} benchmarking does not reflect GPU/FPGA-accelerated Ising hardware. Future work will explore low-dimensional anisotropic constraint margins $\boldsymbol{\tau} \in \mathbb{R}^m$, bounded continuous violation risk control, and multi-period battery dynamics.
+
+\section{Conclusion}
+We presented \texttt{DI-CF-DFL} and \texttt{Online DI-ACF-DFL}, a mathematically grounded, solver-agnostic framework for joint objective-and-constraint Decision-Focused Learning. By calibrating a monotone decision-induced feasibility envelope and pairing it with top-clipped Adaptive Conformal Inference, our framework delivers provable distribution-free multi-constraint feasibility under both exchangeability and real-world seasonal distribution shifts while substantially improving effective decision value over parameter-space Conformal RO, quantile sequential learning, and uncalibrated feasibility-aware DFL.
+
+\section*{Acknowledgment and Methodology Transparency}
+The author acknowledges the Copernicus Climate Change Service (ERA5) and Open-Meteo (CC-BY 4.0) for open meteorological data and the maintainers of SciPy/HiGHS and PyTorch. In accordance with publication transparency standards, the author conceived the research direction, defined the problem scope and strictly open-source experimental constraints, and directed the investigative workflow; AI research tooling assisted with systematic OpenAlex/arXiv literature screening, mathematical proof drafting, software scaffolding, and prose editing. All mathematical proofs, experimental scripts, raw outputs, and statistical tables are reviewed, verified, and re-executed for independent reproducibility by the author, who takes full scholarly responsibility for the manuscript.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,194 @@
+================ EXP 1A: MULTI-CONSTRAINT SCALING (alpha=0.10, 8 seeds) ================
+
+--- m = 1 ---
+  Two-Stage (MSE)          | JFR=0.598+/-0.036 | FNV=0.545+/-0.035 [0.522,0.567] | SafeReg=0.455 | CondReg=0.118 | RecReg=0.171
+  SPO+ (Mean Constr.)      | JFR=0.603+/-0.042 | FNV=0.558+/-0.040 [0.532,0.583] | SafeReg=0.442 | CondReg=0.100 | RecReg=0.150
+  QSLO (q=1-a)             | JFR=0.998+/-0.003 | FNV=0.681+/-0.011 [0.674,0.688] | SafeReg=0.319 | CondReg=0.318 | RecReg=0.317
+  QSLO (Bonf. q)           | JFR=1.000+/-0.001 | FNV=0.619+/-0.017 [0.609,0.631] | SafeReg=0.381 | CondReg=0.380 | RecReg=0.380
+  FA-DFL (lam=0.7)         | JFR=0.664+/-0.047 | FNV=0.611+/-0.042 [0.583,0.638] | SafeReg=0.389 | CondReg=0.115 | RecReg=0.152
+  FA-DFL (lam=0.9)         | JFR=0.812+/-0.028 | FNV=0.711+/-0.019 [0.700,0.723] | SafeReg=0.289 | CondReg=0.147 | RecReg=0.164
+  Post-hoc Penalty (Hu)    | JFR=0.988+/-0.008 | FNV=0.751+/-0.014 [0.742,0.760] | SafeReg=0.249 | CondReg=0.240 | RecReg=0.240
+  Param-Conf RO (Marg.)    | JFR=0.999+/-0.002 | FNV=0.693+/-0.015 [0.683,0.703] | SafeReg=0.307 | CondReg=0.306 | RecReg=0.306 | q=2.37
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.380+/-0.038 [0.354,0.403] | SafeReg=0.620 | CondReg=0.620 | RecReg=0.620 | q=6.34
+  DI-CF-TwoStage (Abl.)    | JFR=0.935+/-0.009 | FNV=0.748+/-0.016 [0.737,0.757] | SafeReg=0.252 | CondReg=0.198 | RecReg=0.201 | tau=0.86 NMR=0.230 slack=0.0169
+  DI-CF-DFL (Ours)         | JFR=0.936+/-0.021 | FNV=0.770+/-0.020 [0.757,0.783] | SafeReg=0.230 | CondReg=0.176 | RecReg=0.179 | tau=0.85 NMR=0.226 slack=0.0156
+
+--- m = 3 ---
+  Two-Stage (MSE)          | JFR=0.315+/-0.028 | FNV=0.304+/-0.031 [0.287,0.326] | SafeReg=0.696 | CondReg=0.099 | RecReg=0.247
+  SPO+ (Mean Constr.)      | JFR=0.350+/-0.028 | FNV=0.346+/-0.029 [0.328,0.365] | SafeReg=0.654 | CondReg=0.080 | RecReg=0.217
+  QSLO (q=1-a)             | JFR=0.995+/-0.004 | FNV=0.687+/-0.009 [0.681,0.693] | SafeReg=0.313 | CondReg=0.308 | RecReg=0.308
+  QSLO (Bonf. q)           | JFR=1.000+/-0.001 | FNV=0.552+/-0.009 [0.546,0.558] | SafeReg=0.448 | CondReg=0.448 | RecReg=0.448
+  FA-DFL (lam=0.7)         | JFR=0.580+/-0.045 | FNV=0.548+/-0.037 [0.523,0.571] | SafeReg=0.452 | CondReg=0.100 | RecReg=0.171
+  FA-DFL (lam=0.9)         | JFR=0.757+/-0.038 | FNV=0.685+/-0.041 [0.656,0.708] | SafeReg=0.315 | CondReg=0.106 | RecReg=0.138
+  Post-hoc Penalty (Hu)    | JFR=0.986+/-0.011 | FNV=0.756+/-0.012 [0.748,0.763] | SafeReg=0.244 | CondReg=0.230 | RecReg=0.231
+  Param-Conf RO (Marg.)    | JFR=0.998+/-0.002 | FNV=0.707+/-0.013 [0.699,0.716] | SafeReg=0.293 | CondReg=0.290 | RecReg=0.290 | q=2.40
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.164+/-0.050 [0.134,0.200] | SafeReg=0.836 | CondReg=0.836 | RecReg=0.836 | q=8.16
+  DI-CF-TwoStage (Abl.)    | JFR=0.937+/-0.023 | FNV=0.752+/-0.019 [0.739,0.763] | SafeReg=0.248 | CondReg=0.200 | RecReg=0.205 | tau=1.14 NMR=0.284 slack=0.0250
+  DI-CF-DFL (Ours)         | JFR=0.938+/-0.018 | FNV=0.783+/-0.015 [0.773,0.792] | SafeReg=0.217 | CondReg=0.169 | RecReg=0.174 | tau=1.09 NMR=0.251 slack=0.0231
+
+--- m = 5 ---
+  Two-Stage (MSE)          | JFR=0.342+/-0.040 | FNV=0.342+/-0.043 [0.314,0.370] | SafeReg=0.658 | CondReg=0.089 | RecReg=0.303
+  SPO+ (Mean Constr.)      | JFR=0.399+/-0.042 | FNV=0.410+/-0.048 [0.378,0.439] | SafeReg=0.590 | CondReg=0.063 | RecReg=0.236
+  QSLO (q=1-a)             | JFR=0.998+/-0.003 | FNV=0.689+/-0.011 [0.682,0.696] | SafeReg=0.311 | CondReg=0.309 | RecReg=0.309
+  QSLO (Bonf. q)           | JFR=1.000+/-0.000 | FNV=0.537+/-0.013 [0.529,0.545] | SafeReg=0.463 | CondReg=0.463 | RecReg=0.463
+  FA-DFL (lam=0.7)         | JFR=0.582+/-0.015 | FNV=0.567+/-0.023 [0.552,0.581] | SafeReg=0.433 | CondReg=0.073 | RecReg=0.158
+  FA-DFL (lam=0.9)         | JFR=0.703+/-0.019 | FNV=0.654+/-0.019 [0.642,0.666] | SafeReg=0.346 | CondReg=0.083 | RecReg=0.129
+  Post-hoc Penalty (Hu)    | JFR=0.983+/-0.008 | FNV=0.772+/-0.012 [0.764,0.779] | SafeReg=0.228 | CondReg=0.213 | RecReg=0.213
+  Param-Conf RO (Marg.)    | JFR=0.998+/-0.003 | FNV=0.705+/-0.021 [0.692,0.719] | SafeReg=0.295 | CondReg=0.294 | RecReg=0.294 | q=2.39
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.066+/-0.037 [0.043,0.091] | SafeReg=0.934 | CondReg=0.934 | RecReg=0.934 | q=8.92
+  DI-CF-TwoStage (Abl.)    | JFR=0.939+/-0.013 | FNV=0.749+/-0.021 [0.737,0.763] | SafeReg=0.251 | CondReg=0.204 | RecReg=0.208 | tau=1.16 NMR=0.263 slack=0.0181
+  DI-CF-DFL (Ours)         | JFR=0.953+/-0.012 | FNV=0.785+/-0.016 [0.775,0.795] | SafeReg=0.215 | CondReg=0.177 | RecReg=0.180 | tau=1.16 NMR=0.248 slack=0.0188
+
+--- m = 10 ---
+  Two-Stage (MSE)          | JFR=0.488+/-0.045 | FNV=0.454+/-0.040 [0.428,0.480] | SafeReg=0.546 | CondReg=0.074 | RecReg=0.219
+  SPO+ (Mean Constr.)      | JFR=0.498+/-0.047 | FNV=0.475+/-0.051 [0.443,0.509] | SafeReg=0.525 | CondReg=0.044 | RecReg=0.170
+  QSLO (q=1-a)             | JFR=0.991+/-0.006 | FNV=0.696+/-0.020 [0.684,0.709] | SafeReg=0.304 | CondReg=0.298 | RecReg=0.298
+  QSLO (Bonf. q)           | JFR=1.000+/-0.000 | FNV=0.524+/-0.022 [0.510,0.538] | SafeReg=0.476 | CondReg=0.476 | RecReg=0.476
+  FA-DFL (lam=0.7)         | JFR=0.554+/-0.034 | FNV=0.531+/-0.034 [0.508,0.551] | SafeReg=0.469 | CondReg=0.053 | RecReg=0.138
+  FA-DFL (lam=0.9)         | JFR=0.594+/-0.043 | FNV=0.562+/-0.047 [0.530,0.590] | SafeReg=0.438 | CondReg=0.062 | RecReg=0.126
+  Post-hoc Penalty (Hu)    | JFR=0.978+/-0.013 | FNV=0.789+/-0.018 [0.776,0.800] | SafeReg=0.211 | CondReg=0.188 | RecReg=0.188
+  Param-Conf RO (Marg.)    | JFR=0.997+/-0.003 | FNV=0.691+/-0.019 [0.680,0.704] | SafeReg=0.309 | CondReg=0.306 | RecReg=0.306 | q=2.41
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.004+/-0.005 [0.001,0.007] | SafeReg=0.996 | CondReg=0.996 | RecReg=0.996 | q=10.06
+  DI-CF-TwoStage (Abl.)    | JFR=0.951+/-0.018 | FNV=0.760+/-0.019 [0.747,0.772] | SafeReg=0.240 | CondReg=0.201 | RecReg=0.203 | tau=1.11 NMR=0.307 slack=0.0238
+  DI-CF-DFL (Ours)         | JFR=0.944+/-0.019 | FNV=0.783+/-0.023 [0.769,0.798] | SafeReg=0.217 | CondReg=0.167 | RecReg=0.169 | tau=1.09 NMR=0.276 slack=0.0231
+
+================ EXP 1A WILCOXON SIGNED-RANK TESTS (DI-CF-DFL vs Baselines) ================
+
+--- m = 1 ---
+  vs Two-Stage (MSE)          | dFNV=+0.2249 (p=0.00781) | dRecReg=-0.0083 (p=0.10938)
+  vs SPO+ (Mean Constr.)      | dFNV=+0.2115 (p=0.00781) | dRecReg=-0.0291 (p=0.00781)
+  vs QSLO (q=1-a)             | dFNV=+0.0890 (p=0.00781) | dRecReg=+0.1381 (p=0.00781)
+  vs QSLO (Bonf. q)           | dFNV=+0.1504 (p=0.00781) | dRecReg=+0.2005 (p=0.00781)
+  vs FA-DFL (lam=0.7)         | dFNV=+0.1586 (p=0.00781) | dRecReg=-0.0275 (p=0.00781)
+  vs FA-DFL (lam=0.9)         | dFNV=+0.0583 (p=0.00781) | dRecReg=-0.0154 (p=0.00781)
+  vs Post-hoc Penalty (Hu)    | dFNV=+0.0187 (p=0.05469) | dRecReg=+0.0608 (p=0.00781)
+  vs Param-Conf RO (Marg.)    | dFNV=+0.0771 (p=0.00781) | dRecReg=+0.1267 (p=0.00781)
+  vs Param-Conf RO (Joint)    | dFNV=+0.3901 (p=0.00781) | dRecReg=+0.4413 (p=0.00781)
+  vs DI-CF-TwoStage (Abl.)    | dFNV=+0.0220 (p=0.00781) | dRecReg=+0.0222 (p=0.00781)
+
+--- m = 3 ---
+  vs Two-Stage (MSE)          | dFNV=+0.4790 (p=0.00781) | dRecReg=+0.0732 (p=0.00781)
+  vs SPO+ (Mean Constr.)      | dFNV=+0.4373 (p=0.00781) | dRecReg=+0.0425 (p=0.00781)
+  vs QSLO (q=1-a)             | dFNV=+0.0957 (p=0.00781) | dRecReg=+0.1341 (p=0.00781)
+  vs QSLO (Bonf. q)           | dFNV=+0.2314 (p=0.00781) | dRecReg=+0.2738 (p=0.00781)
+  vs FA-DFL (lam=0.7)         | dFNV=+0.2353 (p=0.00781) | dRecReg=-0.0033 (p=0.64062)
+  vs FA-DFL (lam=0.9)         | dFNV=+0.0986 (p=0.00781) | dRecReg=-0.0362 (p=0.00781)
+  vs Post-hoc Penalty (Hu)    | dFNV=+0.0272 (p=0.00781) | dRecReg=+0.0573 (p=0.00781)
+  vs Param-Conf RO (Marg.)    | dFNV=+0.0759 (p=0.00781) | dRecReg=+0.1154 (p=0.00781)
+  vs Param-Conf RO (Joint)    | dFNV=+0.6195 (p=0.00781) | dRecReg=+0.6623 (p=0.00781)
+  vs DI-CF-TwoStage (Abl.)    | dFNV=+0.0310 (p=0.00781) | dRecReg=+0.0312 (p=0.00781)
+
+--- m = 5 ---
+  vs Two-Stage (MSE)          | dFNV=+0.4432 (p=0.00781) | dRecReg=+0.1223 (p=0.00781)
+  vs SPO+ (Mean Constr.)      | dFNV=+0.3747 (p=0.00781) | dRecReg=+0.0559 (p=0.00781)
+  vs QSLO (q=1-a)             | dFNV=+0.0962 (p=0.00781) | dRecReg=+0.1288 (p=0.00781)
+  vs QSLO (Bonf. q)           | dFNV=+0.2478 (p=0.00781) | dRecReg=+0.2825 (p=0.00781)
+  vs FA-DFL (lam=0.7)         | dFNV=+0.2179 (p=0.00781) | dRecReg=-0.0226 (p=0.00781)
+  vs FA-DFL (lam=0.9)         | dFNV=+0.1309 (p=0.00781) | dRecReg=-0.0516 (p=0.00781)
+  vs Post-hoc Penalty (Hu)    | dFNV=+0.0131 (p=0.10938) | dRecReg=+0.0330 (p=0.00781)
+  vs Param-Conf RO (Marg.)    | dFNV=+0.0803 (p=0.00781) | dRecReg=+0.1142 (p=0.00781)
+  vs Param-Conf RO (Joint)    | dFNV=+0.7194 (p=0.00781) | dRecReg=+0.7541 (p=0.00781)
+  vs DI-CF-TwoStage (Abl.)    | dFNV=+0.0358 (p=0.00781) | dRecReg=+0.0279 (p=0.00781)
+
+--- m = 10 ---
+  vs Two-Stage (MSE)          | dFNV=+0.3294 (p=0.00781) | dRecReg=+0.0493 (p=0.00781)
+  vs SPO+ (Mean Constr.)      | dFNV=+0.3081 (p=0.00781) | dRecReg=+0.0003 (p=0.94531)
+  vs QSLO (q=1-a)             | dFNV=+0.0870 (p=0.00781) | dRecReg=+0.1285 (p=0.00781)
+  vs QSLO (Bonf. q)           | dFNV=+0.2595 (p=0.00781) | dRecReg=+0.3069 (p=0.00781)
+  vs FA-DFL (lam=0.7)         | dFNV=+0.2521 (p=0.00781) | dRecReg=-0.0318 (p=0.01562)
+  vs FA-DFL (lam=0.9)         | dFNV=+0.2208 (p=0.00781) | dRecReg=-0.0437 (p=0.00781)
+  vs Post-hoc Penalty (Hu)    | dFNV=-0.0057 (p=0.38281) | dRecReg=+0.0182 (p=0.00781)
+  vs Param-Conf RO (Marg.)    | dFNV=+0.0918 (p=0.00781) | dRecReg=+0.1368 (p=0.00781)
+  vs Param-Conf RO (Joint)    | dFNV=+0.7792 (p=0.00781) | dRecReg=+0.8266 (p=0.00781)
+  vs DI-CF-TwoStage (Abl.)    | dFNV=+0.0235 (p=0.00781) | dRecReg=+0.0340 (p=0.00781)
+
+================ EXP 1B: JOINT vs CONSTRAINT-ONLY ABLATION (m=5, 8 seeds) ================
+
+--- ConstraintOnly_deg3 ---
+  Two-Stage (MSE)          | JFR=0.370+/-0.031 | FNV=0.402+/-0.030 | CondReg=0.028
+  SPO+ (Mean Constr.)      | JFR=0.370+/-0.031 | FNV=0.402+/-0.030 | CondReg=0.028
+  QSLO (q=1-a)             | JFR=0.996+/-0.003 | FNV=0.747+/-0.017 | CondReg=0.249
+  QSLO (Bonf. q)           | JFR=1.000+/-0.001 | FNV=0.586+/-0.029 | CondReg=0.414
+  FA-DFL (lam=0.9)         | JFR=0.688+/-0.023 | FNV=0.670+/-0.017 | CondReg=0.043
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.076+/-0.034 | CondReg=0.924
+  DI-CF-TwoStage (Abl.)    | JFR=0.943+/-0.023 | FNV=0.815+/-0.016 | CondReg=0.139
+  DI-CF-DFL (Ours)         | JFR=0.943+/-0.023 | FNV=0.815+/-0.016 | CondReg=0.139
+
+--- Joint_deg1_Linear ---
+  Two-Stage (MSE)          | JFR=0.232+/-0.044 | FNV=0.229+/-0.044 | CondReg=0.066
+  SPO+ (Mean Constr.)      | JFR=0.253+/-0.042 | FNV=0.247+/-0.041 | CondReg=0.068
+  QSLO (q=1-a)             | JFR=0.997+/-0.003 | FNV=0.671+/-0.012 | CondReg=0.327
+  QSLO (Bonf. q)           | JFR=1.000+/-0.000 | FNV=0.491+/-0.006 | CondReg=0.509
+  FA-DFL (lam=0.9)         | JFR=0.667+/-0.015 | FNV=0.617+/-0.012 | CondReg=0.097
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.065+/-0.034 | CondReg=0.935
+  DI-CF-TwoStage (Abl.)    | JFR=0.938+/-0.019 | FNV=0.739+/-0.015 | CondReg=0.216
+  DI-CF-DFL (Ours)         | JFR=0.943+/-0.016 | FNV=0.740+/-0.013 | CondReg=0.218
+
+--- Joint_deg3_Nonlin ---
+  Two-Stage (MSE)          | JFR=0.342+/-0.040 | FNV=0.342+/-0.043 | CondReg=0.089
+  SPO+ (Mean Constr.)      | JFR=0.399+/-0.042 | FNV=0.410+/-0.048 | CondReg=0.063
+  QSLO (q=1-a)             | JFR=0.998+/-0.003 | FNV=0.689+/-0.011 | CondReg=0.309
+  QSLO (Bonf. q)           | JFR=1.000+/-0.000 | FNV=0.537+/-0.013 | CondReg=0.463
+  FA-DFL (lam=0.9)         | JFR=0.703+/-0.019 | FNV=0.654+/-0.019 | CondReg=0.083
+  Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.066+/-0.037 | CondReg=0.934
+  DI-CF-TwoStage (Abl.)    | JFR=0.939+/-0.013 | FNV=0.749+/-0.021 | CondReg=0.204
+  DI-CF-DFL (Ours)         | JFR=0.953+/-0.012 | FNV=0.785+/-0.016 | CondReg=0.177
+
+================ EXP 1C: ALPHA SWEEP & N_CAL SWEEP (m=5, 8 seeds) ================
+  alpha=0.05:
+    DI-CF-DFL (Ours)         | JFR=0.972+/-0.013 | FNV=0.786+/-0.015 | CondReg=0.191
+    Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.006+/-0.006 | CondReg=0.994
+    QSLO (q=1-a)             | JFR=1.000+/-0.001 | FNV=0.608+/-0.013 | CondReg=0.392
+  alpha=0.1:
+    DI-CF-DFL (Ours)         | JFR=0.945+/-0.021 | FNV=0.788+/-0.022 | CondReg=0.173
+    Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.066+/-0.036 | CondReg=0.934
+    QSLO (q=1-a)             | JFR=0.996+/-0.005 | FNV=0.687+/-0.017 | CondReg=0.309
+  alpha=0.2:
+    DI-CF-DFL (Ours)         | JFR=0.874+/-0.010 | FNV=0.759+/-0.015 | CondReg=0.140
+    Param-Conf RO (Joint)    | JFR=1.000+/-0.000 | FNV=0.257+/-0.041 | CondReg=0.743
+    QSLO (q=1-a)             | JFR=0.975+/-0.012 | FNV=0.758+/-0.015 | CondReg=0.218
+  n_cal=40  | JFR=0.958+/-0.022 | FNV=0.787+/-0.021 | tau=1.20 | NMR=0.239 | slack=0.0175
+  n_cal=100 | JFR=0.948+/-0.016 | FNV=0.788+/-0.021 | tau=1.14 | NMR=0.239 | slack=0.0175
+  n_cal=200 | JFR=0.945+/-0.021 | FNV=0.788+/-0.022 | tau=1.14 | NMR=0.239 | slack=0.0175
+  n_cal=400 | JFR=0.943+/-0.021 | FNV=0.784+/-0.024 | tau=1.14 | NMR=0.239 | slack=0.0175
+
+================ EXP 2: INDIA ERA5 GRID SHIFT (610 real days, 5 seeds, alpha=0.10) ================
+  Two-Stage (MSE)              | Full JFR=0.487+/-0.000 | Monsoon JFR=0.361+/-0.000 | FNV=0.474+/-0.000 | MonFNV=0.363 | RecReg=0.211
+  SPO+ (Mean Constr.)          | Full JFR=0.498+/-0.006 | Monsoon JFR=0.400+/-0.017 | FNV=0.486+/-0.006 | MonFNV=0.404 | RecReg=0.211
+  QSLO (Static q=0.90)         | Full JFR=0.834+/-0.000 | Monsoon JFR=0.807+/-0.000 | FNV=0.742+/-0.000 | MonFNV=0.694 | RecReg=0.159
+  FA-DFL (Static, lam=0.85)    | Full JFR=0.692+/-0.105 | Monsoon JFR=0.702+/-0.146 | FNV=0.406+/-0.051 | MonFNV=0.375 | RecReg=0.467
+  Param-Conf RO (Joint)        | Full JFR=0.991+/-0.001 | Monsoon JFR=0.998+/-0.002 | FNV=0.573+/-0.001 | MonFNV=0.471 | RecReg=0.423
+  Static DI-CF-DFL             | Full JFR=0.895+/-0.003 | Monsoon JFR=0.894+/-0.006 | FNV=0.749+/-0.004 | MonFNV=0.714 | RecReg=0.192 | init_tau=2.66 NMR=0.045
+  Online DI-ACF-DFL (g=0.02)   | Full JFR=0.904+/-0.001 | Monsoon JFR=0.921+/-0.005 | FNV=0.667+/-0.003 | MonFNV=0.691 | RecReg=0.270 | EnvViol=0.0984 <= Thm2=0.1097 | Fallback=0.000
+  Online DI-ACF-DFL (g=0.05)   | Full JFR=0.901+/-0.001 | Monsoon JFR=0.911+/-0.002 | FNV=0.685+/-0.009 | MonFNV=0.677 | RecReg=0.250 | EnvViol=0.1000 <= Thm2=0.1048 | Fallback=0.000
+  Online DI-ACF-DFL (g=0.10)   | Full JFR=0.904+/-0.001 | Monsoon JFR=0.907+/-0.002 | FNV=0.596+/-0.020 | MonFNV=0.629 | RecReg=0.342 | EnvViol=0.1000 <= Thm2=0.1031 | Fallback=0.062
+  Wilcoxon Online(0.05) vs Static DI-CF-DFL           | dMonsoonJFR=+0.0172 (p=0.0625) | dFNV=-0.0648 (p=0.0625)
+  Wilcoxon Online(0.05) vs QSLO (Static q=0.90)       | dMonsoonJFR=+0.1041 (p=0.0625) | dFNV=-0.0569 (p=0.0625)
+  Wilcoxon Online(0.05) vs FA-DFL (Static, lam=0.85)  | dMonsoonJFR=+0.2090 (p=0.0625) | dFNV=+0.2781 (p=0.0625)
+  Wilcoxon Online(0.05) vs Param-Conf RO (Joint)      | dMonsoonJFR=-0.0869 (p=0.0625) | dFNV=+0.1118 (p=0.0625)
+
+================ EXP 3: SOLVER ABLATION (MILP vs LP-Round vs Quantum-Inspired bSB, 5 seeds) ================
+
+--- m1_d14 ---
+  Exact MILP (HiGHS)         | JFR=0.924+/-0.022 | FNV=0.755+/-0.014 | CondReg=0.179 | NMR=0.128 | cal_s=45.84 | inf_ms=25.05
+  LP-Relax + Rounding        | JFR=0.941+/-0.021 | FNV=0.766+/-0.014 | CondReg=0.179 | NMR=0.096 | cal_s=6.67 | inf_ms=4.05
+  bSB Pure QUBO (Goto 2021)  | JFR=0.912+/-0.014 | FNV=0.742+/-0.020 | CondReg=0.194 | NMR=0.048 | cal_s=8.93 | inf_ms=8.71
+  bSB + Feasibility Repair   | JFR=0.941+/-0.021 | FNV=0.766+/-0.014 | CondReg=0.179 | NMR=0.096 | cal_s=20.48 | inf_ms=13.53
+
+--- m3_d14 ---
+  Exact MILP (HiGHS)         | JFR=0.951+/-0.023 | FNV=0.763+/-0.012 | CondReg=0.198 | NMR=0.240 | cal_s=36.96 | inf_ms=29.05
+  LP-Relax + Rounding        | JFR=0.933+/-0.032 | FNV=0.755+/-0.022 | CondReg=0.189 | NMR=0.136 | cal_s=7.04 | inf_ms=4.83
+  bSB Pure QUBO (Goto 2021)  | JFR=0.916+/-0.029 | FNV=0.739+/-0.028 | CondReg=0.200 | NMR=0.080 | cal_s=12.01 | inf_ms=9.54
+  bSB + Feasibility Repair   | JFR=0.933+/-0.030 | FNV=0.765+/-0.012 | CondReg=0.182 | NMR=0.184 | cal_s=15.37 | inf_ms=9.57
+
+--- m5_d14 ---
+  Exact MILP (HiGHS)         | JFR=0.948+/-0.046 | FNV=0.763+/-0.029 | CondReg=0.193 | NMR=0.152 | cal_s=51.50 | inf_ms=48.64
+  LP-Relax + Rounding        | JFR=0.945+/-0.045 | FNV=0.756+/-0.033 | CondReg=0.193 | NMR=0.080 | cal_s=7.10 | inf_ms=4.85
+  bSB Pure QUBO (Goto 2021)  | JFR=0.939+/-0.033 | FNV=0.730+/-0.020 | CondReg=0.216 | NMR=0.152 | cal_s=12.11 | inf_ms=9.43
+  bSB + Feasibility Repair   | JFR=0.940+/-0.036 | FNV=0.751+/-0.022 | CondReg=0.200 | NMR=0.144 | cal_s=14.97 | inf_ms=8.74
+
+--- m5_d24 ---
+  Exact MILP (HiGHS)         | JFR=0.928+/-0.037 | FNV=0.789+/-0.018 | CondReg=0.135 | NMR=0.152 | cal_s=96.74 | inf_ms=47.69
+  LP-Relax + Rounding        | JFR=0.920+/-0.034 | FNV=0.782+/-0.021 | CondReg=0.134 | NMR=0.080 | cal_s=7.69 | inf_ms=4.62
+  bSB Pure QUBO (Goto 2021)  | JFR=0.919+/-0.032 | FNV=0.787+/-0.012 | CondReg=0.141 | NMR=0.032 | cal_s=11.94 | inf_ms=9.08
+  bSB + Feasibility Repair   | JFR=0.944+/-0.030 | FNV=0.804+/-0.011 | CondReg=0.139 | NMR=0.136 | cal_s=14.23 | inf_ms=9.36

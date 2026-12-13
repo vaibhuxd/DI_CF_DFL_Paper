@@ -1,0 +1,67 @@
+{
+  "source": "Open-Meteo Historical Weather API (ERA5 Reanalysis, CC-BY 4.0)",
+  "start_date": "2022-01-01",
+  "end_date": "2025-12-31",
+  "n_days": 1461,
+  "zones": {
+    "delhi": {
+      "lat": 28.6139,
+      "lon": 77.209
+    },
+    "jaipur": {
+      "lat": 26.9124,
+      "lon": 75.7873
+    },
+    "bengaluru": {
+      "lat": 12.9716,
+      "lon": 77.5946
+    },
+    "chennai": {
+      "lat": 13.0827,
+      "lon": 80.2707
+    }
+  },
+  "columns": [
+    "delhi_temp_mean",
+    "delhi_temp_max",
+    "delhi_cloud_mean",
+    "delhi_rh_mean",
+    "delhi_precip_sum",
+    "delhi_wind_cf_mean",
+    "delhi_wind_ms_mean",
+    "delhi_pv_cf_peak",
+    "delhi_rad_peak",
+    "delhi_cloud_peak",
+    "jaipur_temp_mean",
+    "jaipur_temp_max",
+    "jaipur_cloud_mean",
+    "jaipur_rh_mean",
+    "jaipur_precip_sum",
+    "jaipur_wind_cf_mean",
+    "jaipur_wind_ms_mean",
+    "jaipur_pv_cf_peak",
+    "jaipur_rad_peak",
+    "jaipur_cloud_peak",
+    "bengaluru_temp_mean",
+    "bengaluru_temp_max",
+    "bengaluru_cloud_mean",
+    "bengaluru_rh_mean",
+    "bengaluru_precip_sum",
+    "bengaluru_wind_cf_mean",
+    "bengaluru_wind_ms_mean",
+    "bengaluru_pv_cf_peak",
+    "bengaluru_rad_peak",
+    "bengaluru_cloud_peak",
+    "chennai_temp_mean",
+    "chennai_temp_max",
+    "chennai_cloud_mean",
+    "chennai_rh_mean",
+    "chennai_precip_sum",
+    "chennai_wind_cf_mean",
+    "chennai_wind_ms_mean",
+    "chennai_pv_cf_peak",
+    "chennai_rad_peak",
+    "chennai_cloud_peak"
+  ],
+  "sha256": "44c9825f93f0ae8872544c5935deeba860903c418f05fb027d9668d0b88109c0"
+}

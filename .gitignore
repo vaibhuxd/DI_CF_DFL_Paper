@@ -1,0 +1,27 @@
+# Private study notes, internal planning memos, and personal outreach drafts
+outreach/
+paper/personal_study_guide.md
+paper/personal_study_guide.pdf
+paper/personal_study_guide.html
+paper/build_study_guide_pdf.py
+stage1_research_opportunities.md
+stage2_literature_review.md
+stage3_to_5_methodology.md
+stage10_publication_and_portfolio.md
+
+# Local caches, previews, and build intermediates
+lit_search_cache/
+.licenses/
+paper/_preview/
+paper/research_paper.html
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/junit_report.xml
+.DS_Store
+Thumbs.db
+
+# Unrelated workspace scratch files
+Main.java
+solution.cpp
+solution_readable.cpp
